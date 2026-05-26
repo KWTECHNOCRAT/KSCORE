@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KSCORE Recruitment Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#10243e; --blue:#2557a7; --blueSoft:#4a7fd1; --sky:#7eb0ee; --mist:#d8e6fa;
+    --paper:#f4f8fe; --white:#fff; --amber:#f0a500; --teal:#1c9b8e; --rose:#e0607e;
+    --grid:#e3ecf7; --mute:#5b7088;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);
+    background:radial-gradient(1200px 600px at 80% -10%, #e8f0fd 0%, transparent 60%), var(--paper);
+    min-height:100vh; padding:28px clamp(16px,4vw,44px);}
+  .header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px;}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue);}
+  h1{font-size:clamp(26px,4vw,38px);font-weight:800;margin:6px 0 4px;letter-spacing:-1px;}
+  .sub{font-size:14px;color:var(--mute);margin:0;}
+  .badge{background:var(--white);border-radius:14px;padding:12px 18px;border:1px solid var(--grid);
+    display:flex;flex-direction:column;box-shadow:0 4px 16px rgba(16,36,62,.05);}
+  .tabbar{display:flex;gap:4px;border-bottom:1px solid var(--grid);margin-bottom:20px;flex-wrap:wrap;}
+  .tab{border:none;background:transparent;padding:12px 22px;font-size:14px;font-weight:700;color:var(--mute);
+    cursor:pointer;font-family:inherit;border-bottom:3px solid transparent;transition:all .15s;}
+  .tab:hover{color:var(--blue);}
+  .tab-on{color:var(--ink);border-bottom-color:var(--blue);}
+  .controls{background:var(--white);border-radius:16px;padding:16px 18px;border:1px solid var(--grid);
+    display:flex;gap:28px;flex-wrap:wrap;align-items:center;margin-bottom:20px;box-shadow:0 4px 16px rgba(16,36,62,.04);}
+  .cgroup{display:flex;flex-direction:column;gap:8px;}
+  .clabel{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--mute);}
+  .segwrap{display:flex;background:var(--paper);border-radius:10px;padding:3px;gap:2px;border:1px solid var(--grid);}
+  .seg{border:none;background:transparent;padding:7px 16px;border-radius:8px;font-size:13px;font-weight:600;
+    color:var(--mute);cursor:pointer;font-family:inherit;transition:all .15s;}
+  .seg-on{background:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,87,167,.3);}
+  .chipwrap{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;
+    border:1.5px solid var(--grid);background:#fff;font-size:13px;font-weight:600;color:#8497ab;
+    cursor:pointer;font-family:inherit;transition:all .15s;}
+  .chip:hover{border-color:#c3d6ef;}
+  .chip .dot{width:9px;height:9px;border-radius:50%;opacity:.4;transition:opacity .15s;}
+  .chip-on .dot{opacity:1;}
+  .note{border-radius:12px;padding:12px 16px;font-size:13px;line-height:1.55;color:var(--mute);margin-bottom:18px;}
+  .note-blue{background:rgba(37,87,167,.06);border:1px solid rgba(37,87,167,.18);}
+  .note-amber{background:rgba(240,165,0,.08);border:1px solid rgba(240,165,0,.28);}
+  .kpigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px;}
+  .kpi{background:var(--white);border-radius:16px;padding:16px 18px;border:1px solid var(--grid);
+    box-shadow:0 4px 16px rgba(16,36,62,.05);transition:transform .15s,box-shadow .15s;}
+  .kpi:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(16,36,62,.12);}
+  .kpi-label{font-size:12px;font-weight:600;color:var(--mute);margin-bottom:8px;}
+  .kpi-value{font-size:26px;font-weight:800;letter-spacing:-0.8px;}
+  .kpi-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .kpi-sub{font-size:11px;color:var(--mute);}
+  .kpi-delta{font-size:12px;font-weight:700;}
+  .chartgrid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:20px;}
+  .card{background:var(--white);border-radius:18px;padding:18px 20px;border:1px solid var(--grid);
+    box-shadow:0 6px 22px rgba(16,36,62,.05);min-width:0;}
+  .card-title{font-size:15px;font-weight:700;letter-spacing:-0.2px;}
+  .card-hint{font-size:12px;color:var(--mute);margin-top:2px;margin-bottom:10px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;
+    color:var(--mute);border-bottom:2px solid var(--grid);}
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  td{padding:10px 14px;border-bottom:1px solid var(--paper);}
+  .citedot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;}
+  .footer{font-size:12px;color:var(--mute);text-align:center;padding:16px 0 4px;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:6px;font-size:12px;color:var(--mute);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block;}
+  .tip{position:fixed;pointer-events:none;background:#fff;border:1px solid var(--grid);border-radius:10px;
+    padding:8px 11px;font-size:12px;box-shadow:0 8px 24px rgba(16,36,62,.16);opacity:0;transition:opacity .1s;z-index:50;color:var(--ink);}
+  svg .bar{transition:opacity .12s;cursor:pointer;}
+  svg .bar:hover{opacity:.82;}
+  @media(max-width:760px){.chip{padding:6px 11px;font-size:12px;}.tab{padding:10px 14px;font-size:13px;}
+    .card[data-span]{grid-column:span 12 !important;}}
+  .span6{grid-column:span 6;} .span7{grid-column:span 7;} .span5{grid-column:span 5;} .span12{grid-column:span 12;}
+  @media(max-width:900px){.span6,.span7,.span5{grid-column:span 12;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="tip" id="tip"></div>
+<script>
+"use strict";
+// ============================================================================
+// DATA SET 1 - Indeed Join Page Leads
+// ============================================================================
+var RAW = [
+  { month:"April 2026", short:"Apr", impressions:27401, clicks:1643, spend:1000.2, duration:30, cpc:0.61, leads:209,
+    status:{NS:185,IS:22,EX:2},
+    cities:{Cincinnati:{NS:132,IS:17,EX:2},Dayton:{NS:9,IS:0,EX:0},"West Chester":{NS:31,IS:3,EX:0},Mason:{NS:13,IS:2,EX:0}} },
+  { month:"May 2026", short:"May", impressions:19794, clicks:1376, spend:757.01, duration:22, cpc:0.56, leads:175,
+    status:{NS:164,IS:9,EX:2},
+    cities:{Cincinnati:{NS:126,IS:9,EX:1},Dayton:{NS:6,IS:0,EX:0},"West Chester":{NS:23,IS:0,EX:0},Mason:{NS:9,IS:0,EX:1}} }
+];
+// ============================================================================
+// DATA SET 2 - Career Nights  (Confirmed+NoShow+Cancelled+Showed = Total)
+// NOTE: attendance ("showed") was not consistently recorded in the system.
+// ============================================================================
+var EVENTS = [
+  {city:"Dayton",month:"Apr",date:"Thu, Apr 16",virtual:false,confirmed:0,noShow:0,cancelled:0,showed:0,total:0},
+  {city:"Cincinnati",month:"Apr",date:"Wed, Apr 8",virtual:false,confirmed:0,noShow:0,cancelled:0,showed:0,total:0},
+  {city:"West Chester",month:"Apr",date:"Wed, Apr 8",virtual:true,confirmed:1,noShow:0,cancelled:0,showed:0,total:1},
+  {city:"Mason",month:"Apr",date:"Thu, Apr 23",virtual:false,confirmed:3,noShow:0,cancelled:2,showed:0,total:5},
+  {city:"West Chester",month:"Apr",date:"Wed, Apr 8",virtual:false,confirmed:3,noShow:0,cancelled:0,showed:0,total:3},
+  {city:"Dayton",month:"May",date:"Thu, May 21",virtual:false,confirmed:0,noShow:4,cancelled:0,showed:2,total:6},
+  {city:"Cincinnati",month:"May",date:"Wed, May 13",virtual:false,confirmed:24,noShow:0,cancelled:13,showed:0,total:37},
+  {city:"West Chester",month:"May",date:"Wed, May 6",virtual:false,confirmed:0,noShow:9,cancelled:6,showed:1,total:16},
+  {city:"Mason",month:"May",date:"Thu, May 21",virtual:false,confirmed:3,noShow:0,cancelled:1,showed:0,total:4},
+  {city:"Cincinnati",month:"May",date:"Mon, May 18",virtual:true,confirmed:0,noShow:0,cancelled:0,showed:0,total:0}
+];
+
+var CITIES=["Cincinnati","Dayton","West Chester","Mason"];
+var STATUS_KEYS=["NS","IS","EX"];
+var STATUS_LABEL={NS:"Not in School",IS:"In School",EX:"Experienced Agent"};
+var OUTCOME_KEYS=["confirmed","noShow","cancelled"]; // showed deliberately omitted from headline visuals
+var OUTCOME_LABEL={confirmed:"Confirmed",showed:"Showed",noShow:"No Show",cancelled:"Cancelled"};
+var COL={ink:"#10243e",blue:"#2557a7",blueSoft:"#4a7fd1",sky:"#7eb0ee",mist:"#d8e6fa",amber:"#f0a500",
+  teal:"#1c9b8e",rose:"#e0607e",grid:"#e3ecf7",mute:"#5b7088"};
+var STATUS_COLOR={NS:"#2557a7",IS:"#f0a500",EX:"#1c9b8e"};
+var CITY_COLOR={Cincinnati:"#2557a7",Dayton:"#1c9b8e","West Chester":"#f0a500",Mason:"#e0607e"};
+var OUTCOME_COLOR={confirmed:"#2557a7",showed:"#1c9b8e",noShow:"#f0a500",cancelled:"#e0607e"};
+
+// ---- state ----
+var state={tab:"indeed",cities:new Set(CITIES),status:new Set(STATUS_KEYS),month:"both"};
+
+// ---- helpers ----
+function fmt(n){return n.toLocaleString("en-US");}
+function money(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function pctTxt(n){return (n>=0?"+":"")+n.toFixed(1)+"%";}
+function delta(c,p){return p===0?0:((c-p)/p)*100;}
+function el(tag,attrs,kids){
+  var e=document.createElement(tag);
+  if(attrs)for(var k in attrs){
+    if(k==="class")e.className=attrs[k];
+    else if(k==="html")e.innerHTML=attrs[k];
+    else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2).toLowerCase(),attrs[k]);
+    else if(k==="style")e.setAttribute("style",attrs[k]);
+    else e.setAttribute(k,attrs[k]);
+  }
+  if(kids!=null){(Array.isArray(kids)?kids:[kids]).forEach(function(c){
+    if(c==null)return; e.appendChild(typeof c==="string"||typeof c==="number"?document.createTextNode(String(c)):c);
+  });}
+  return e;
+}
+var SVGNS="http://www.w3.org/2000/svg";
+function sv(tag,attrs){var e=document.createElementNS(SVGNS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e;}
+var tip=document.getElementById("tip");
+function showTip(evt,html){tip.innerHTML=html;tip.style.opacity=1;moveTip(evt);}
+function moveTip(evt){tip.style.left=(evt.clientX+14)+"px";tip.style.top=(evt.clientY+14)+"px";}
+function hideTip(){tip.style.opacity=0;}
+function bindTip(node,html){
+  node.addEventListener("mousemove",function(e){showTip(e,html);});
+  node.addEventListener("mouseleave",hideTip);
+}
+
+// ---- data selectors ----
+function monthRows(){return state.month==="both"?RAW:RAW.filter(function(r){return r.month===state.month;});}
+function monthMatchEv(e){return state.month==="both"?true:(state.month==="April 2026"?e.month==="Apr":e.month==="May");}
+function leadsForRow(row){var t=0;state.cities.forEach(function(c){state.status.forEach(function(s){t+=row.cities[c][s];});});return t;}
+
+// ============================================================================
+// CHART PRIMITIVES (inline SVG)
+// ============================================================================
+function chartFrame(w,h){var svg=sv("svg",{viewBox:"0 0 "+w+" "+h,width:"100%",height:h,preserveAspectRatio:"xMidYMid meet"});return svg;}
+function niceMax(v){if(v<=0)return 10;var pow=Math.pow(10,Math.floor(Math.log10(v)));var n=v/pow;
+  var step=n<=1?1:n<=2?2:n<=5?5:10;return step*pow;}
+function yTicks(max,count){var t=[];for(var i=0;i<=count;i++)t.push(Math.round(max/count*i));return t;}
+
+// Vertical grouped/single bar chart
+function barChart(opts){
+  // opts: data[{label,segs:[{key,val,color,name}]}], h, money(bool), stacked(bool)
+  var W=620,H=opts.h||260,padL=44,padR=16,padT=12,padB=opts.rotate?64:34;
+  var svg=chartFrame(W,H);
+  var groups=opts.data;
+  var maxVal=0;
+  groups.forEach(function(g){var s=opts.stacked?g.segs.reduce(function(a,x){return a+x.val;},0):Math.max.apply(null,g.segs.map(function(x){return x.val;}));if(s>maxVal)maxVal=s;});
+  maxVal=niceMax(maxVal);
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  var ticks=yTicks(maxVal,4);
+  ticks.forEach(function(t){
+    var y=padT+plotH-(t/maxVal)*plotH;
+    svg.appendChild(sv("line",{x1:padL,y1:y,x2:W-padR,y2:y,stroke:COL.grid,"stroke-width":1}));
+    svg.appendChild(sv("text",{x:padL-8,y:y+4,"text-anchor":"end","font-size":11,fill:COL.mute},"")).textContent=opts.money?("$"+fmt(t)):fmt(t);
+  });
+  var n=groups.length, gap=0.32, bandW=plotW/n, barArea=bandW*(1-gap);
+  groups.forEach(function(g,i){
+    var x0=padL+bandW*i+bandW*gap/2;
+    if(opts.stacked){
+      var acc=0; var bw=barArea;
+      g.segs.forEach(function(seg,si){
+        var hh=(seg.val/maxVal)*plotH;
+        var y=padT+plotH-(acc+seg.val)/maxVal*plotH;
+        var r=sv("rect",{x:x0,y:y,width:bw,height:Math.max(0,hh),fill:seg.color,class:"bar",rx:si===g.segs.length-1?4:0});
+        bindTip(r,"<b>"+g.label+"</b><br>"+seg.name+": "+(opts.money?money(seg.val):fmt(seg.val)));
+        svg.appendChild(r); acc+=seg.val;
+      });
+    } else {
+      var m=g.segs.length, sub=barArea/m;
+      g.segs.forEach(function(seg,si){
+        var hh=(seg.val/maxVal)*plotH;
+        var x=x0+sub*si;
+        var y=padT+plotH-hh;
+        var r=sv("rect",{x:x+1,y:y,width:Math.max(1,sub-2),height:Math.max(0,hh),fill:seg.color,class:"bar",rx:4});
+        bindTip(r,"<b>"+g.label+"</b><br>"+seg.name+": "+(opts.money?money(seg.val):fmt(seg.val)));
+        svg.appendChild(r);
+      });
+    }
+    var lbl=sv("text",{x:x0+barArea/2,y:H-padB+18,"text-anchor":opts.rotate?"end":"middle","font-size":opts.rotate?10:11,fill:COL.ink});
+    if(opts.rotate)lbl.setAttribute("transform","rotate(-15 "+(x0+barArea/2)+" "+(H-padB+18)+")");
+    lbl.textContent=g.label; svg.appendChild(lbl);
+  });
+  return svg;
+}
+
+// Horizontal bar chart (funnel / pipeline)
+function hbarChart(opts){
+  var W=620,H=opts.h||240,padL=130,padR=44,padT=10,padB=10;
+  var svg=chartFrame(W,H);
+  var maxVal=niceMax(Math.max.apply(null,opts.data.map(function(d){return d.val;})));
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  var n=opts.data.length, band=plotH/n, bh=band*0.55;
+  opts.data.forEach(function(d,i){
+    var y=padT+band*i+(band-bh)/2;
+    var w=(d.val/maxVal)*plotW;
+    var r=sv("rect",{x:padL,y:y,width:Math.max(0,w),height:bh,fill:d.color,class:"bar",rx:4});
+    bindTip(r,"<b>"+d.label+"</b><br>"+fmt(d.val));
+    svg.appendChild(r);
+    svg.appendChild(sv("text",{x:padL-10,y:y+bh/2+4,"text-anchor":"end","font-size":12,fill:COL.ink,"font-weight":600})).textContent=d.label;
+    svg.appendChild(sv("text",{x:padL+w+8,y:y+bh/2+4,"font-size":12,fill:COL.mute,"font-weight":600})).textContent=fmt(d.val);
+  });
+  return svg;
+}
+
+// Donut chart
+function donut(opts){
+  var W=320,H=opts.h||260,cx=W/2,cy=H/2,rO=92,rI=58;
+  var svg=chartFrame(W,H);
+  var total=opts.data.reduce(function(a,d){return a+d.val;},0);
+  if(total===0){svg.appendChild(sv("text",{x:cx,y:cy,"text-anchor":"middle",fill:COL.mute,"font-size":13})).textContent="No data";return svg;}
+  var ang=-Math.PI/2;
+  opts.data.forEach(function(d){
+    var frac=d.val/total, a2=ang+frac*Math.PI*2;
+    var large=frac>0.5?1:0;
+    var x1=cx+rO*Math.cos(ang),y1=cy+rO*Math.sin(ang),x2=cx+rO*Math.cos(a2),y2=cy+rO*Math.sin(a2);
+    var xi1=cx+rI*Math.cos(a2),yi1=cy+rI*Math.sin(a2),xi2=cx+rI*Math.cos(ang),yi2=cy+rI*Math.sin(ang);
+    var path="M"+x1+" "+y1+" A"+rO+" "+rO+" 0 "+large+" 1 "+x2+" "+y2+" L"+xi1+" "+yi1+" A"+rI+" "+rI+" 0 "+large+" 0 "+xi2+" "+yi2+" Z";
+    var p=sv("path",{d:path,fill:d.color,class:"bar"});
+    bindTip(p,"<b>"+d.name+"</b><br>"+fmt(d.val)+" ("+(frac*100).toFixed(0)+"%)");
+    svg.appendChild(p); ang=a2;
+  });
+  svg.appendChild(sv("text",{x:cx,y:cy-4,"text-anchor":"middle","font-size":24,"font-weight":800,fill:COL.ink})).textContent=fmt(total);
+  svg.appendChild(sv("text",{x:cx,y:cy+16,"text-anchor":"middle","font-size":11,fill:COL.mute})).textContent="total";
+  return svg;
+}
+
+// Combo: bars + a line on secondary axis
+function comboChart(opts){
+  // opts.bars:[{label,segs:[{val,color,name}]}], opts.line:[{val}], lineLabel,lineColor,lineMax
+  var W=620,H=opts.h||300,padL=44,padR=48,padT=14,padB=34;
+  var svg=chartFrame(W,H);
+  var maxBar=niceMax(Math.max.apply(null,opts.bars.map(function(b){return b.segs.reduce(function(a,s){return a+s.val;},0);})));
+  var plotW=W-padL-padR, plotH=H-padT-padB;
+  yTicks(maxBar,4).forEach(function(t){
+    var y=padT+plotH-(t/maxBar)*plotH;
+    svg.appendChild(sv("line",{x1:padL,y1:y,x2:W-padR,y2:y,stroke:COL.grid}));
+    svg.appendChild(sv("text",{x:padL-8,y:y+4,"text-anchor":"end","font-size":11,fill:COL.mute})).textContent=opts.money?("$"+fmt(t)):fmt(t);
+  });
+  var n=opts.bars.length,band=plotW/n,bw=band*0.5;
+  opts.bars.forEach(function(b,i){
+    var x=padL+band*i+(band-bw)/2,acc=0;
+    b.segs.forEach(function(seg){
+      var hh=(seg.val/maxBar)*plotH,y=padT+plotH-(acc+seg.val)/maxBar*plotH;
+      var r=sv("rect",{x:x,y:y,width:bw,height:Math.max(0,hh),fill:seg.color,class:"bar",rx:4});
+      bindTip(r,"<b>"+b.label+"</b><br>"+seg.name+": "+(opts.money?money(seg.val):fmt(seg.val)));
+      svg.appendChild(r);acc+=seg.val;
+    });
+    svg.appendChild(sv("text",{x:padL+band*i+band/2,y:H-padB+18,"text-anchor":"middle","font-size":12,fill:COL.ink,"font-weight":600})).textContent=b.label;
+  });
+  if(opts.line){
+    var lmax=niceMax(opts.lineMax||Math.max.apply(null,opts.line));
+    yTicks(lmax,4).forEach(function(t){
+      var y=padT+plotH-(t/lmax)*plotH;
+      svg.appendChild(sv("text",{x:W-padR+8,y:y+4,"font-size":11,fill:COL.mute})).textContent=opts.lineUnit?(t+opts.lineUnit):fmt(t);
+    });
+    var pts=opts.line.map(function(v,i){return [padL+band*i+band/2, padT+plotH-(v/lmax)*plotH];});
+    var d="M"+pts.map(function(p){return p[0]+" "+p[1];}).join(" L");
+    svg.appendChild(sv("path",{d:d,fill:"none",stroke:opts.lineColor||COL.amber,"stroke-width":3,"stroke-dasharray":opts.dash||"0"}));
+    pts.forEach(function(p,i){
+      var c=sv("circle",{cx:p[0],cy:p[1],r:5,fill:opts.lineColor||COL.amber});
+      bindTip(c,"<b>"+opts.bars[i].label+"</b><br>"+opts.lineLabel+": "+(opts.lineUnit?opts.line[i]+opts.lineUnit:fmt(opts.line[i])));
+      svg.appendChild(c);
+    });
+  }
+  return svg;
+}
+
+function legend(items){
+  return el("div",{class:"legend"},items.map(function(it){
+    return el("span",null,[el("i",{style:"background:"+it.color}),it.name]);
+  }));
+}
+
+// ============================================================================
+// UI BUILDERS
+// ============================================================================
+function kpiCard(k){
+  var good=k.invert?k.d<0:k.d>0, flat=(k.d==null||Math.abs(k.d)<0.05);
+  return el("div",{class:"kpi"},[
+    el("div",{class:"kpi-label"},k.label),
+    el("div",{class:"kpi-value"},k.value),
+    el("div",{class:"kpi-foot"},[
+      el("span",{class:"kpi-sub"},k.sub),
+      flat?null:el("span",{class:"kpi-delta",style:"color:"+(good?COL.teal:COL.rose)},(good?"▲ ":"▼ ")+pctTxt(k.d))
+    ])
+  ]);
+}
+function card(spanClass,title,hint,body){
+  return el("div",{class:"card "+spanClass},[
+    el("div",{class:"card-title"},title),
+    hint?el("div",{class:"card-hint"},hint):null,
+    body
+  ]);
+}
+function monthTag(){return state.month==="both"?"Apr + May":state.month.replace(" 2026","");}
+
+// ---- VIEW 1: INDEED ----
+function viewIndeed(){
+  var apr=RAW[0],may=RAW[1];
+  var aprL=leadsForRow(apr),mayL=leadsForRow(may);
+  var sumImpr=apr.impressions+may.impressions,sumClicks=apr.clicks+may.clicks,sumSpend=apr.spend+may.spend,sumLeads=aprL+mayL;
+  var kpis=[
+    {label:"Total Spend",value:money(sumSpend),sub:"Apr + May",d:delta(may.spend,apr.spend)},
+    {label:"Join Page Leads",value:fmt(sumLeads),sub:"filtered total",d:delta(mayL,aprL)},
+    {label:"Cost / Lead",value:money(sumLeads?sumSpend/sumLeads:0),sub:"blended",d:delta(may.spend/(mayL||1),apr.spend/(aprL||1)),invert:true},
+    {label:"Click-Through Rate",value:(sumImpr?(sumClicks/sumImpr*100):0).toFixed(2)+"%",sub:"clicks / impressions",d:delta(may.clicks/may.impressions,apr.clicks/apr.impressions)},
+    {label:"Avg. CPC",value:money((apr.cpc+may.cpc)/2),sub:"cost per click",d:delta(may.cpc,apr.cpc),invert:true},
+    {label:"Total Clicks",value:fmt(sumClicks),sub:"Apr + May",d:delta(may.clicks,apr.clicks)}
+  ];
+  var rows=monthRows();
+  // funnel (sum across selected months, leads respect filters)
+  var fImpr=rows.reduce(function(a,r){return a+r.impressions;},0);
+  var fClicks=rows.reduce(function(a,r){return a+r.clicks;},0);
+  var fLeads=rows.reduce(function(a,r){return a+leadsForRow(r);},0);
+  var funnel=hbarChart({h:230,data:[
+    {label:"Impressions",val:fImpr,color:COL.sky},
+    {label:"Clicks",val:fClicks,color:COL.blueSoft},
+    {label:"Leads",val:fLeads,color:COL.blue}
+  ]});
+  // leads by city (Apr vs May grouped)
+  var cityGroups=CITIES.filter(function(c){return state.cities.has(c);}).map(function(c){
+    return {label:c,segs:[
+      {key:"Apr",name:"April",color:COL.blue,val:sumStatus(apr,c)},
+      {key:"May",name:"May",color:COL.amber,val:sumStatus(may,c)}
+    ]};
+  });
+  var byCity=barChart({h:250,data:cityGroups});
+  // composition stacked by status
+  var stackGroups=CITIES.filter(function(c){return state.cities.has(c);}).map(function(c){
+    return {label:c,segs:STATUS_KEYS.filter(function(s){return state.status.has(s);}).map(function(s){
+      var v=0;rows.forEach(function(r){v+=r.cities[c][s];});
+      return {key:s,name:STATUS_LABEL[s],color:STATUS_COLOR[s],val:v};
+    })};
+  });
+  var comp=barChart({h:270,stacked:true,data:stackGroups});
+  // status donut
+  var statusDonut=donut({h:270,data:STATUS_KEYS.filter(function(s){return state.status.has(s);}).map(function(s){
+    var v=0;rows.forEach(function(r){state.cities.forEach(function(c){v+=r.cities[c][s];});});
+    return {name:STATUS_LABEL[s],color:STATUS_COLOR[s],val:v};
+  })});
+  // spend vs leads combo (always both months for trend)
+  var combo=comboChart({h:290,money:true,
+    bars:RAW.map(function(r){return {label:r.short,segs:[{name:"Spend",color:COL.mist,val:r.spend}]};}),
+    line:RAW.map(function(r){return leadsForRow(r);}),lineLabel:"Leads",lineColor:COL.blue});
+  return el("div",null,[
+    el("section",{class:"kpigrid"},kpis.map(kpiCard)),
+    el("section",{class:"chartgrid"},[
+      card("span6","Conversion Funnel","Impressions → Clicks → Leads ("+monthTag()+")",funnel),
+      card("span6","Leads by City","April vs May, respects status filter",
+        el("div",null,[byCity,legend([{name:"April",color:COL.blue},{name:"May",color:COL.amber}])])),
+      card("span7","Lead Composition by City","School status • "+monthTag(),
+        el("div",null,[comp,legend(STATUS_KEYS.filter(function(s){return state.status.has(s);}).map(function(s){return{name:STATUS_LABEL[s],color:STATUS_COLOR[s]};}))])),
+      card("span5","Overall School Status",monthTag(),
+        el("div",null,[statusDonut,legend(STATUS_KEYS.filter(function(s){return state.status.has(s);}).map(function(s){return{name:STATUS_LABEL[s],color:STATUS_COLOR[s]};}))])),
+      card("span12","Spend vs. Leads","Spend (bars) vs join-page leads (line) • both months",
+        el("div",null,[combo,legend([{name:"Spend",color:COL.mist},{name:"Leads",color:COL.blue}])]))
+    ])
+  ]);
+  function sumStatus(row,c){var v=0;state.status.forEach(function(s){v+=row.cities[c][s];});return v;}
+}
+
+// ---- VIEW 2: CAREER NIGHTS ----
+function viewCareer(){
+  var evs=EVENTS.filter(function(e){return state.cities.has(e.city)&&monthMatchEv(e);});
+  var aprE=EVENTS.filter(function(e){return state.cities.has(e.city)&&e.month==="Apr";});
+  var mayE=EVENTS.filter(function(e){return state.cities.has(e.city)&&e.month==="May";});
+  function S(key,list){return list.reduce(function(a,e){return a+e[key];},0);}
+  var kpis=[
+    {label:"Total Registrations",value:fmt(S("total",evs)),sub:monthTag(),d:delta(S("total",mayE),S("total",aprE))},
+    {label:"Events Held",value:fmt(evs.filter(function(e){return e.total>0;}).length),sub:"with 1+ registration",d:null},
+    {label:"Confirmed",value:fmt(S("confirmed",evs)),sub:"awaiting / attended",d:delta(S("confirmed",mayE),S("confirmed",aprE))},
+    {label:"Cancelled",value:fmt(S("cancelled",evs)),sub:"of registrations",d:delta(S("cancelled",mayE),S("cancelled",aprE)),invert:true},
+    {label:"No-Shows",value:fmt(S("noShow",evs)),sub:"confirmed but absent",d:delta(S("noShow",mayE),S("noShow",aprE)),invert:true}
+  ];
+  var cityGroups=CITIES.filter(function(c){return state.cities.has(c);}).map(function(c){
+    var v=S("total",evs.filter(function(e){return e.city===c;}));
+    return {label:c,segs:[{name:"Registrations",color:CITY_COLOR[c],val:v}]};
+  }).sort(function(a,b){return b.segs[0].val-a.segs[0].val;});
+  var byCity=barChart({h:270,data:cityGroups});
+  var outcomeDonut=donut({h:270,data:OUTCOME_KEYS.map(function(k){return {name:OUTCOME_LABEL[k],color:OUTCOME_COLOR[k],val:S(k,evs)};}).filter(function(d){return d.val>0;})});
+  var eventBars=barChart({h:300,stacked:true,rotate:true,
+    data:evs.filter(function(e){return e.total>0;}).sort(function(a,b){return b.total-a.total;}).map(function(e){
+      return {label:e.city+" "+e.date.replace(/^[A-Za-z]+, /,""),segs:OUTCOME_KEYS.map(function(k){
+        return {name:OUTCOME_LABEL[k],color:OUTCOME_COLOR[k],val:e[k]};})};
+    })});
+  var trend=comboChart({h:240,
+    bars:[{label:"Apr",segs:[{name:"Registrations",color:COL.mist,val:S("total",aprE)}]},
+          {label:"May",segs:[{name:"Registrations",color:COL.mist,val:S("total",mayE)}]}],
+    line:[S("confirmed",aprE),S("confirmed",mayE)],lineLabel:"Confirmed",lineColor:COL.teal});
+  var tbl=el("div",{style:"overflow-x:auto"},el("table",null,[
+    el("thead",null,el("tr",null,["City","Date","Format","Confirmed","Showed","No Show","Cancelled","Total"].map(function(t,i){
+      return el("th",{class:i>=3?"num":""},t);}))),
+    el("tbody",null,evs.map(function(e){
+      return el("tr",null,[
+        el("td",{style:"font-weight:600;color:"+COL.ink},[el("span",{class:"citedot",style:"background:"+CITY_COLOR[e.city]}),e.city]),
+        el("td",{style:"color:"+COL.mute},e.date),
+        el("td",{style:"color:"+COL.mute},e.virtual?"Virtual":"In person"),
+        el("td",{class:"num"},fmt(e.confirmed)),
+        el("td",{class:"num",style:"color:"+COL.mute},e.showed===0?"—":fmt(e.showed)),
+        el("td",{class:"num"},fmt(e.noShow)),
+        el("td",{class:"num"},fmt(e.cancelled)),
+        el("td",{class:"num",style:"font-weight:700"},fmt(e.total))
+      ]);
+    }))
+  ]));
+  return el("div",null,[
+    el("div",{class:"note note-amber"},[el("strong",{style:"color:"+COL.ink},"Note on attendance: "),
+      "The “Showed” count was not consistently recorded in the system, so it understates real turnout and is left out of the charts and KPIs above. Registrations, Confirmed, No-Show and Cancelled are the reliable measures. Showed is listed in the table below for completeness only (— = not recorded)."]),
+    el("section",{class:"kpigrid"},kpis.map(kpiCard)),
+    el("section",{class:"chartgrid"},[
+      card("span7","Registrations by City","Total sign-ups • "+monthTag(),byCity),
+      card("span5","Outcome Breakdown","Confirmed / No-Show / Cancelled",
+        el("div",null,[outcomeDonut,legend(OUTCOME_KEYS.map(function(k){return{name:OUTCOME_LABEL[k],color:OUTCOME_COLOR[k]};}))])),
+      card("span12","Event-by-Event Outcomes","Each info session with registrations, stacked by outcome",
+        el("div",null,[eventBars,legend(OUTCOME_KEYS.map(function(k){return{name:OUTCOME_LABEL[k],color:OUTCOME_COLOR[k]};}))])),
+      card("span12","Month-over-Month Registrations","Career Nights grew sharply from April to May",
+        el("div",null,[trend,legend([{name:"Registrations",color:COL.mist},{name:"Confirmed",color:COL.teal}])]))
+    ]),
+    card("span12","All Career Nights","Every scheduled info session",tbl)
+  ]);
+}
+
+// ---- VIEW 3: COMBINED ----
+function viewCombined(){
+  var rows=monthRows();
+  var data=CITIES.filter(function(c){return state.cities.has(c);}).map(function(c){
+    var leads=0;rows.forEach(function(r){STATUS_KEYS.forEach(function(s){leads+=r.cities[c][s];});});
+    var regs=EVENTS.filter(function(e){return e.city===c&&monthMatchEv(e);}).reduce(function(a,e){return a+e.total;},0);
+    return {city:c,leads:leads,regs:regs,rate:leads>0?+(regs/leads*100).toFixed(1):0};
+  });
+  var totalLeads=data.reduce(function(a,d){return a+d.leads;},0);
+  var totalRegs=data.reduce(function(a,d){return a+d.regs;},0);
+  var conv=totalLeads>0?(totalRegs/totalLeads*100):0;
+  var aggClicks=rows.reduce(function(a,r){return a+r.clicks;},0);
+  var kpis=[
+    {label:"Indeed Leads",value:fmt(totalLeads),sub:"join page (filtered)",d:null},
+    {label:"Event Registrations",value:fmt(totalRegs),sub:"career nights",d:null},
+    {label:"Lead → Reg Rate",value:conv.toFixed(1)+"%",sub:"registrations / leads",d:null},
+    {label:"Cities Compared",value:fmt(data.length),sub:"in current filter",d:null}
+  ];
+  var combo=comboChart({h:320,
+    bars:data.map(function(d){return {label:d.city,segs:[
+      {name:"Leads",color:COL.blue,val:d.leads},{name:"Registrations",color:COL.teal,val:d.regs}]};}),
+    line:data.map(function(d){return d.rate;}),lineLabel:"Lead→Reg %",lineColor:COL.amber,lineUnit:"%",dash:"5 4"});
+  // note: combo stacks segs; we want grouped here, so build grouped instead:
+  var grouped=barChart({h:320,data:data.map(function(d){return {label:d.city,segs:[
+    {name:"Leads",color:COL.blue,val:d.leads},{name:"Registrations",color:COL.teal,val:d.regs}]};})});
+  var pipeline=hbarChart({h:230,data:[
+    {label:"Ad Clicks",val:aggClicks,color:COL.sky},
+    {label:"Join Page Leads",val:totalLeads,color:COL.blue},
+    {label:"Event Registrations",val:totalRegs,color:COL.teal}
+  ]});
+  var rateBars=barChart({h:240,data:data.map(function(d){return {label:d.city,segs:[{name:"Lead→Reg %",color:CITY_COLOR[d.city],val:d.rate}]};})});
+  var tbl=el("div",{style:"overflow-x:auto"},el("table",null,[
+    el("thead",null,el("tr",null,["City","Indeed Leads","Event Registrations","Lead → Reg Rate"].map(function(t,i){return el("th",{class:i>=1?"num":""},t);}))),
+    el("tbody",null,data.map(function(d){
+      return el("tr",null,[
+        el("td",{style:"font-weight:600;color:"+COL.ink},[el("span",{class:"citedot",style:"background:"+CITY_COLOR[d.city]}),d.city]),
+        el("td",{class:"num"},fmt(d.leads)),el("td",{class:"num"},fmt(d.regs)),
+        el("td",{class:"num",style:"font-weight:700"},d.rate+"%")
+      ]);
+    }).concat([el("tr",{style:"background:var(--paper)"},[
+      el("td",{style:"font-weight:800"},"All selected"),
+      el("td",{class:"num",style:"font-weight:800"},fmt(totalLeads)),
+      el("td",{class:"num",style:"font-weight:800"},fmt(totalRegs)),
+      el("td",{class:"num",style:"font-weight:800;color:"+COL.blue},conv.toFixed(1)+"%")
+    ])]))
+  ]));
+  return el("div",null,[
+    el("div",{class:"note note-blue"},[el("strong",{style:"color:"+COL.ink},"How to read this: "),
+      "Indeed ads generate join-page leads; Career Nights are the events those leads can attend. This lines the two up per city to show where lead volume is — and isn't — turning into event turnout. The lead→registration rate is a directional funnel indicator (registrations ÷ leads in the same city/month), not a tracked person-by-person conversion."]),
+    el("section",{class:"kpigrid"},kpis.map(kpiCard)),
+    el("section",{class:"chartgrid"},[
+      card("span12","Leads vs. Event Registrations by City","Two stages of the funnel, side by side • "+monthTag(),
+        el("div",null,[grouped,legend([{name:"Indeed Leads",color:COL.blue},{name:"Registrations",color:COL.teal}])])),
+      card("span6","Recruitment Pipeline","From ad clicks to event registrations",pipeline),
+      card("span6","Lead → Registration Rate by City","Higher = leads turning into sign-ups",
+        el("div",null,[rateBars,legend([{name:"Lead→Reg %",color:COL.mute}])]))
+    ]),
+    card("span12","Side-by-Side Detail","Indeed leads and Career Night registrations per city",tbl)
+  ]);
+}
+
+// ============================================================================
+// SHELL + RENDER
+// ============================================================================
+function render(){
+  var app=document.getElementById("app");
+  app.innerHTML="";
+  // header
+  app.appendChild(el("div",{class:"header"},[
+    el("div",null,[
+      el("div",{class:"kicker"},"KSCORE Ad Tracker 2.0"),
+      el("h1",null,"Recruitment Performance Dashboard"),
+      el("p",{class:"sub"},"Indeed lead generation + Career Nights across Greater Cincinnati • April–May 2026")
+    ]),
+    el("div",{class:"badge"},[el("span",{style:"font-size:13px;color:var(--mute)"},"Reporting window"),
+      el("strong",{style:"font-size:18px"},"2 months")])
+  ]));
+  // tabs
+  var tabs=[["indeed","Indeed Leads"],["career","Career Nights"],["combined","Combined View"]];
+  app.appendChild(el("div",{class:"tabbar"},tabs.map(function(t){
+    return el("button",{class:"tab"+(state.tab===t[0]?" tab-on":""),onclick:function(){state.tab=t[0];render();}},t[1]);
+  })));
+  // controls
+  var ctr=[
+    el("div",{class:"cgroup"},[el("span",{class:"clabel"},"Month"),
+      el("div",{class:"segwrap"},[["both","Both"],["April 2026","April"],["May 2026","May"]].map(function(m){
+        return el("button",{class:"seg"+(state.month===m[0]?" seg-on":""),onclick:function(){state.month=m[0];render();}},m[1]);
+      }))]),
+    el("div",{class:"cgroup"},[el("span",{class:"clabel"},"Cities"),
+      el("div",{class:"chipwrap"},CITIES.map(function(c){
+        var on=state.cities.has(c);
+        return el("button",{class:"chip"+(on?" chip-on":""),
+          style:on?("border-color:"+CITY_COLOR[c]+";color:"+COL.ink):"",
+          onclick:function(){toggleSet(state.cities,c);render();}},
+          [el("span",{class:"dot",style:"background:"+CITY_COLOR[c]}),c]);
+      }))])
+  ];
+  if(state.tab==="indeed"){
+    ctr.push(el("div",{class:"cgroup"},[el("span",{class:"clabel"},"School status"),
+      el("div",{class:"chipwrap"},STATUS_KEYS.map(function(s){
+        var on=state.status.has(s);
+        return el("button",{class:"chip"+(on?" chip-on":""),
+          style:on?("border-color:"+STATUS_COLOR[s]+";color:"+COL.ink):"",
+          onclick:function(){toggleSet(state.status,s);render();}},
+          [el("span",{class:"dot",style:"background:"+STATUS_COLOR[s]}),STATUS_LABEL[s]]);
+      }))]));
+  }
+  app.appendChild(el("section",{class:"controls"},ctr));
+  // view
+  app.appendChild(state.tab==="indeed"?viewIndeed():state.tab==="career"?viewCareer():viewCombined());
+  // footer
+  app.appendChild(el("div",{class:"footer"},"Source: KSCORE Ad Tracker 2.0 — Indeed Join Page Leads & Career Nights • Filters apply to the active tab."));
+}
+function toggleSet(set,v){if(set.has(v)){if(set.size>1)set.delete(v);}else set.add(v);}
+window.addEventListener("mousemove",function(e){if(tip.style.opacity==="1")moveTip(e);});
+render();
+</script>
+</body>
+</html>
